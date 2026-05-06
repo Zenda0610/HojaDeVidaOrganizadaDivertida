@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧩 Rompecabezas CV — David Leonardo Martínez Pérez</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --panel: #161616;
+    --border: #2a2a2a;
+    --accent: #e8c547;
+    --accent2: #4ecdc4;
+    --accent3: #ff6b6b;
+    --text: #f0f0f0;
+    --muted: #888;
+    --solved: #1a3a1a;
+    --solved-border: #4ecdc4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding: 32px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 20px,
+      rgba(232,197,71,0.03) 20px,
+      rgba(232,197,71,0.03) 40px
+    );
+    pointer-events: none;
+  }
+
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.5rem, 4vw, 2.8rem);
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 0.8rem;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  header .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+    font-size: 0.7rem;
+    padding: 4px 12px;
+    margin-bottom: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* ═══════════════════════════════════════
+     PUZZLE CONTAINER
+  ═══════════════════════════════════════ */
+
+  .puzzle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 760px) {
+    .puzzle-grid { grid-template-columns: 1fr; }
+  }
+
+  .puzzle-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 24px;
+    transition: border-color 0.3s;
+  }
+
+  .puzzle-card.solved {
+    background: var(--solved);
+    border-color: var(--solved-border);
+  }
+
+  .puzzle-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .puzzle-card h2 .num {
+    background: var(--accent);
+    color: #000;
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    font-weight: 700;
+  }
+
+  .hint {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+    line-height: 1.7;
+    border-left: 2px solid var(--accent3);
+    padding-left: 10px;
+  }
+
+  .hint strong {
+    color: var(--accent3);
+  }
+
+  /* ═══════════════════════════════════════
+     FLEX PREVIEW BOX
+  ═══════════════════════════════════════ */
+
+  .flex-preview {
+    border: 1px dashed var(--border);
+    padding: 12px;
+    min-height: 120px;
+    margin-bottom: 14px;
+    position: relative;
+  }
+
+  .flex-preview label {
+    position: absolute;
+    top: -9px;
+    left: 10px;
+    background: var(--panel);
+    font-size: 0.6rem;
+    color: var(--muted);
+    padding: 0 6px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ═══════════════════════════════════════
+     PUZZLE 1 — PERFIL (justify-content)
+  ═══════════════════════════════════════ */
+
+  #perfil-container {
+    display: flex;
+    justify-content: center; 
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .perfil-foto {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    flex-shrink: 0;
+  }
+
+  .perfil-texto h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    color: var(--accent);
+  }
+
+  .perfil-texto p {
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* ═══════════════════════════════════════
+     PUZZLE 2 — HABILIDADES (align-items)
+  ═══════════════════════════════════════ */
+
+  #habilidades-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center; 
+    gap: 10px;
+    height: 110px;
+  }
+
+  .skill-chip {
+    background: #1e1e1e;
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    font-size: 0.68rem;
+    color: var(--accent2);
+    white-space: nowrap;
+  }
+
+  .skill-chip:nth-child(1) { height: 30px; }
+  .skill-chip:nth-child(2) { height: 55px; }
+  .skill-chip:nth-child(3) { height: 40px; }
+  .skill-chip:nth-child(4) { height: 70px; }
+  .skill-chip:nth-child(5) { height: 35px; }
+  .skill-chip:nth-child(6) { height: 60px; }
+
+  /* ═══════════════════════════════════════
+     PUZZLE 3 — FORMACION (flex-direction)
+  ═══════════════════════════════════════ */
+
+  #formacion-container {
+    display: flex;
+    flex-direction: column; 
+    gap: 8px;
+  }
+
+  .edu-item {
+    background: #1a1a1a;
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    flex: 1;
+  }
+
+  .edu-item .titulo {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .edu-item .lugar {
+    font-size: 0.6rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .edu-item .año {
+    font-size: 0.6rem;
+    color: var(--accent);
+    margin-top: 4px;
+  }
+
+  /* ═══════════════════════════════════════
+     PUZZLE 4 — EXPERIENCIA (order)
+  ═══════════════════════════════════════ */
+
+  #experiencia-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Los elementos están en ORDEN INCORRECTO en el HTML
+     Debes usar la propiedad `order` en cada .exp-item para ordenarlos:
+     1️⃣ Empresa → 2️⃣ Cargo → 3️⃣ Descripción */
+
+  .exp-item {
+    padding: 10px 14px;
+    font-size: 0.7rem;
+  }
+
+  .exp-empresa {
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    order: 1; 
+  }
+
+  .exp-cargo {
+    background: #222;
+    color: var(--accent2);
+    border: 1px solid var(--accent2);
+    order: 2;
+  }
+
+  .exp-descripcion {
+    background: #1a1a1a;
+    color: var(--muted);
+    font-size: 0.62rem;
+    line-height: 1.6;
+    order: 3; 
+  }
+
+  /* ═══════════════════════════════════════
+     PUZZLE 5 — COMPETENCIAS (align-self)
+  ═══════════════════════════════════════ */
+
+  #competencias-container {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    height: 120px;
+  }
+
+  .comp-item {
+    background: #1e1e1e;
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    font-size: 0.65rem;
+    color: var(--text);
+  }
+
+  /* Cada competencia tiene una posición vertical diferente */
+  .comp-aprendizaje  { align-self: flex-start; }   
+  .comp-creatividad  { align-self: center; }   
+  .comp-compromiso   { align-self: flex-end; }   
+  .comp-organizacion { align-self: center; }   
+  .comp-proactividad { align-self: flex-start; }   
+
+  /* ═══════════════════════════════════════
+     PUZZLE 6 — IDIOMAS (flex-wrap)
+  ═══════════════════════════════════════ */
+
+  #idiomas-container {
+    display: flex;
+    flex-wrap: wrap; 
+    gap: 8px;
+    width: 100%;
+  }
+
+  .idioma-card {
+    background: #1e1e1e;
+    border: 1px solid var(--border);
+    padding: 12px 20px;
+    text-align: center;
+    min-width: 140px;
+  }
+
+  .idioma-card .lang {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    color: var(--accent2);
+    font-weight: 700;
+  }
+
+  .idioma-card .nivel {
+    font-size: 0.6rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ═══════════════════════════════════════
+     PUZZLE 7 — CONTACTO (flex-flow)
+  ═══════════════════════════════════════ */
+
+  #contacto-container {
+    display: flex;
+    flex-flow: column wrap; 
+    width: 100%;
+  }
+
+  .contacto-item {
+    background: #1e1e1e;
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    font-size: 0.68rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .contacto-item .icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .contacto-item .info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .contacto-item .info span:first-child {
+    color: var(--muted);
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .contacto-item .info span:last-child {
+    color: var(--accent);
+  }
+
+  /* ═══════════════════════════════════════
+     PUZZLE 8 — LAYOUT GENERAL (align-content)
+  ═══════════════════════════════════════ */
+
+  #layout-container {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: space-between; 
+    gap: 8px;
+    height: 180px;
+    width: 100%;
+  }
+
+  .layout-block {
+    background: #1e1e1e;
+    border: 1px solid var(--border);
+    padding: 10px;
+    font-size: 0.62rem;
+    color: var(--muted);
+  }
+
+  .layout-block.nombre    { width: 100%; background: var(--accent); color: #000; font-family: 'Syne', sans-serif; font-weight: 700; }
+  .layout-block.cargo     { width: 60%; color: var(--accent2); border-color: var(--accent2); }
+  .layout-block.github    { width: 35%; color: var(--accent); border-color: var(--accent); }
+  .layout-block.extra1    { width: 45%; }
+  .layout-block.extra2    { width: 45%; }
+
+  /* ═══════════════════════════════════════
+     CONTROLES Y STATUS
+  ═══════════════════════════════════════ */
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .property-tag {
+    font-size: 0.62rem;
+    color: var(--accent);
+    background: rgba(232,197,71,0.1);
+    padding: 3px 10px;
+    border: 1px solid rgba(232,197,71,0.3);
+    letter-spacing: 1px;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent3);
+    box-shadow: 0 0 6px var(--accent3);
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+
+  .status-dot.ok {
+    background: var(--accent2);
+    box-shadow: 0 0 6px var(--accent2);
+  }
+
+  /* ═══════════════════════════════════════
+     PROGRESS BAR
+  ═══════════════════════════════════════ */
+
+  .progress-bar-wrapper {
+    max-width: 1100px;
+    margin: 32px auto 0;
+    padding: 20px 24px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+  }
+
+  .progress-bar-wrapper h3 {
+    font-size: 0.68rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .bar-track {
+    height: 6px;
+    background: var(--border);
+    position: relative;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+
+  .score-text {
+    margin-top: 8px;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .score-text span {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* FOOTER INSTRUCCIONES */
+  .instrucciones {
+    max-width: 1100px;
+    margin: 24px auto 0;
+    padding: 20px 24px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    font-size: 0.68rem;
+    color: var(--muted);
+    line-height: 1.9;
+  }
+
+  .instrucciones h3 {
+    font-family: 'Syne', sans-serif;
+    color: var(--accent);
+    margin-bottom: 10px;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .instrucciones code {
+    background: rgba(232,197,71,0.1);
+    color: var(--accent);
+    padding: 1px 6px;
+    font-family: 'Space Mono', monospace;
+    border: 1px solid rgba(232,197,71,0.2);
+  }
+
+  .congrats {
+    display: none;
+    max-width: 1100px;
+    margin: 24px auto 0;
+    padding: 32px;
+    background: var(--solved);
+    border: 2px solid var(--solved-border);
+    text-align: center;
+  }
+
+  .congrats h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    color: var(--accent2);
+    margin-bottom: 8px;
+  }
+
+  .congrats p {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">🧩 Flexbox Puzzle</div>
+  <h1>Hoja de Vida — David L. Martínez Pérez</h1>
+  <p>Cada sección del CV está rota por culpa de propiedades CSS Flexbox incorrectas.<br>
+  Abre el código fuente, encuentra los comentarios <strong style="color:var(--accent3)"></strong> y corrígelos.</p>
+</header>
+
+<div class="puzzle-grid">
+
+  <!-- ══ PUZZLE 1: justify-content ══ -->
+  <div class="puzzle-card" id="card-1">
+    <h2><span class="num">01</span> Perfil — ¿Dónde está David?</h2>
+    <p class="hint"><strong>Propiedad:</strong> <code>justify-content</code><br>
+    El avatar y el nombre deben estar <strong>centrados horizontalmente</strong> dentro del contenedor. Actualmente están pegados a la izquierda.</p>
+    <div class="flex-preview">
+      <label>Previsualización</label>
+      <div id="perfil-container">
+        <div class="perfil-foto">👤</div>
+        <div class="perfil-texto">
+          <h3>David L. Martínez</h3>
+          <p>Desarrollador Junior en formación</p>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <span class="property-tag">justify-content</span>
+      <div class="status-dot" id="dot-1"></div>
+    </div>
+  </div>
+
+  <!-- ══ PUZZLE 2: align-items ══ -->
+  <div class="puzzle-card" id="card-2">
+    <h2><span class="num">02</span> Habilidades — Todo a la misma altura</h2>
+    <p class="hint"><strong>Propiedad:</strong> <code>align-items</code><br>
+    Las chips tienen alturas distintas. Deben quedar <strong>alineadas al centro</strong> verticalmente dentro del contenedor.</p>
+    <div class="flex-preview">
+      <label>Previsualización</label>
+      <div id="habilidades-container">
+        <div class="skill-chip">Python</div>
+        <div class="skill-chip">Linux</div>
+        <div class="skill-chip">Pseint</div>
+        <div class="skill-chip">Scrum</div>
+        <div class="skill-chip">Java</div>
+        <div class="skill-chip">Git</div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <span class="property-tag">align-items</span>
+      <div class="status-dot" id="dot-2"></div>
+    </div>
+  </div>
+
+  <!-- ══ PUZZLE 3: flex-direction ══ -->
+  <div class="puzzle-card" id="card-3">
+    <h2><span class="num">03</span> Formación — En columna, por favor</h2>
+    <p class="hint"><strong>Propiedad:</strong> <code>flex-direction</code><br>
+    Los estudios deben apilarse <strong>verticalmente</strong> (uno debajo del otro), no en fila horizontal.</p>
+    <div class="flex-preview" style="min-height:160px">
+      <label>Previsualización</label>
+      <div id="formacion-container">
+        <div class="edu-item">
+          <div class="titulo">Téc. Laboral en Desarrollo de Software</div>
+          <div class="lugar">Campuslads, Floridablanca</div>
+          <div class="año">Actualidad</div>
+        </div>
+        <div class="edu-item">
+          <div class="titulo">Ingeniería de Sistemas</div>
+          <div class="lugar">Universidad Industrial de Santander</div>
+          <div class="año">2024–2025 (incompleto)</div>
+        </div>
+        <div class="edu-item">
+          <div class="titulo">Bachiller</div>
+          <div class="lugar">Colegio Cristiano Luz y Vida</div>
+          <div class="año">2023</div>
+        </div>
+        <div class="edu-item">
+          <div class="titulo">Téc. en Contabilización</div>
+          <div class="lugar">SENA</div>
+          <div class="año">2023</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <span class="property-tag">flex-direction</span>
+      <div class="status-dot" id="dot-3"></div>
+    </div>
+  </div>
+
+  <!-- ══ PUZZLE 4: order ══ -->
+  <div class="puzzle-card" id="card-4">
+    <h2><span class="num">04</span> Experiencia — Ordena el caos</h2>
+    <p class="hint"><strong>Propiedad:</strong> <code>order</code><br>
+    Los bloques están desordenados en el HTML. Usa <code>order</code> en cada clase para que aparezcan: <strong>① Empresa → ② Cargo → ③ Descripción</strong>.</p>
+    <div class="flex-preview" style="min-height:150px">
+      <label>Previsualización</label>
+      <div id="experiencia-container">
+        <!-- En el HTML: descripción primero, luego cargo, luego empresa -->
+        <div class="exp-item exp-descripcion">
+          Apoyo en registro de operaciones contables, facturación, conciliaciones bancarias y control de ingresos y egresos.
+        </div>
+        <div class="exp-item exp-cargo">
+          Auxiliar Contable
+        </div>
+        <div class="exp-item exp-empresa">
+          🏨 Hotel San Francisco Plaza Real
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <span class="property-tag">order</span>
+      <div class="status-dot" id="dot-4"></div>
+    </div>
+  </div>
+
+  <!-- ══ PUZZLE 5: align-self ══ -->
+  <div class="puzzle-card" id="card-5">
+    <h2><span class="num">05</span> Competencias — Cada quien en su lugar</h2>
+    <p class="hint"><strong>Propiedad:</strong> <code>align-self</code><br>
+    Cada competencia debe posicionarse individualmente: Aprendizaje arriba, Creatividad al centro, Compromiso abajo, Organización al centro, Proactividad arriba.</p>
+    <div class="flex-preview" style="min-height:130px">
+      <label>Previsualización</label>
+      <div id="competencias-container">
+        <div class="comp-item comp-aprendizaje">Aprendizaje</div>
+        <div class="comp-item comp-creatividad">Creatividad</div>
+        <div class="comp-item comp-compromiso">Compromiso</div>
+        <div class="comp-item comp-organizacion">Organización</div>
+        <div class="comp-item comp-proactividad">Proactividad</div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <span class="property-tag">align-self</span>
+      <div class="status-dot" id="dot-5"></div>
+    </div>
+  </div>
+
+  <!-- ══ PUZZLE 6: flex-wrap ══ -->
+  <div class="puzzle-card" id="card-6">
+    <h2><span class="num">06</span> Idiomas — Que se acomoden</h2>
+    <p class="hint"><strong>Propiedad:</strong> <code>flex-wrap</code><br>
+    Las tarjetas de idioma se salen del contenedor. Deben <strong>saltar de línea</strong> (wrap) para que quepan correctamente.</p>
+    <div class="flex-preview">
+      <label>Previsualización</label>
+      <div id="idiomas-container">
+        <div class="idioma-card"><div class="lang">🇬🇧 Inglés</div><div class="nivel">A2.2</div></div>
+        <div class="idioma-card"><div class="lang">🇨🇴 Español</div><div class="nivel">Nativo</div></div>
+        <div class="idioma-card"><div class="lang">🇩🇪 Alemán</div><div class="nivel">En progreso</div></div>
+        <div class="idioma-card"><div class="lang">🇫🇷 Francés</div><div class="nivel">Exploración</div></div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <span class="property-tag">flex-wrap</span>
+      <div class="status-dot" id="dot-6"></div>
+    </div>
+  </div>
+
+  <!-- ══ PUZZLE 7: flex-flow ══ -->
+  <div class="puzzle-card" id="card-7">
+    <h2><span class="num">07</span> Contacto — Flujo correcto</h2>
+    <p class="hint"><strong>Propiedad:</strong> <code>flex-flow</code><br>
+    Es la unión de <code>flex-direction</code> + <code>flex-wrap</code>. El contenedor debe fluir en <strong>columna</strong> y permitir <strong>wrap</strong>. Escríbelo en una sola propiedad.</p>
+    <div class="flex-preview">
+      <label>Previsualización</label>
+      <div id="contacto-container">
+        <div class="contacto-item">
+          <span class="icon">💻</span>
+          <div class="info">
+            <span>GitHub</span>
+            <span>github.com/davidmartinez</span>
+          </div>
+        </div>
+        <div class="contacto-item">
+          <span class="icon">📍</span>
+          <div class="info">
+            <span>Ubicación</span>
+            <span>Bucaramanga, Colombia</span>
+          </div>
+        </div>
+        <div class="contacto-item">
+          <span class="icon">🎓</span>
+          <div class="info">
+            <span>Institución actual</span>
+            <span>Campuslads</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <span class="property-tag">flex-flow</span>
+      <div class="status-dot" id="dot-7"></div>
+    </div>
+  </div>
+
+  <!-- ══ PUZZLE 8: align-content ══ -->
+  <div class="puzzle-card" id="card-8">
+    <h2><span class="num">08</span> Layout general — Distribuye el espacio</h2>
+    <p class="hint"><strong>Propiedad:</strong> <code>align-content</code><br>
+    Hay varias filas de bloques con espacio sobrante. Usa <code>align-content: space-between</code> para que las filas se distribuyan <strong>equitativamente</strong> en el eje vertical.</p>
+    <div class="flex-preview" style="min-height:190px">
+      <label>Previsualización</label>
+      <div id="layout-container">
+        <div class="layout-block nombre">David Leonardo Martínez Pérez</div>
+        <div class="layout-block cargo">Desarrollador Junior en Formación</div>
+        <div class="layout-block github">GitHub ↗</div>
+        <div class="layout-block extra1">Scrum · Git · Python · Java</div>
+        <div class="layout-block extra2">UIS · Campuslads · SENA</div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <span class="property-tag">align-content</span>
+      <div class="status-dot" id="dot-8"></div>
+    </div>
+  </div>
+
+</div><!-- /.puzzle-grid -->
+
+<!-- BARRA DE PROGRESO -->
+<div class="progress-bar-wrapper">
+  <h3>⚡ Progreso del rompecabezas</h3>
+  <div class="bar-track">
+    <div class="bar-fill" id="bar-fill"></div>
+  </div>
+  <p class="score-text">Puzzles resueltos: <span id="score">0</span> / 8</p>
+</div>
+
+<!-- INSTRUCCIONES -->
+<div class="instrucciones">
+  <h3>📋 Instrucciones</h3>
+  Abre este archivo en tu editor de código favorito (VS Code, etc.) y busca los comentarios marcados con <code>🔴 CAMBIA ESTO</code>.<br>
+  Cada comentario te indica <strong>qué propiedad corregir</strong> y <strong>qué valor debería tener</strong>.<br>
+  Guarda el archivo y recarga en el navegador para ver el progreso.<br><br>
+  <strong>Las 8 propiedades a resolver:</strong><br>
+  <code>justify-content</code> · <code>align-items</code> · <code>flex-direction</code> · <code>order</code> ·
+  <code>align-self</code> · <code>flex-wrap</code> · <code>flex-flow</code> · <code>align-content</code>
+</div>
+
+<!-- FELICITACIONES (oculto hasta resolver todo) -->
+<div class="congrats" id="congrats">
+  <h2>🎉 ¡Rompecabezas Completo!</h2>
+  <p>¡Excelente trabajo! Dominaste todas las propiedades Flexbox del CV de David.<br>
+  Ahora sabes cómo controlar la disposición de elementos con CSS moderno.</p>
+</div>
+
+
+</body>
+</html>
